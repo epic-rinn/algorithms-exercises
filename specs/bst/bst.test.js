@@ -17,17 +17,43 @@ right - Node/object - the right node which itself may be another tree
 */
 
 class Tree {
-  // code goes here
+  constructor() {
+    this.root = null;
+  }
+
+  add(value) {
+    const node = new Node(value);
+    if (!this.root) {
+      this.root = node;
+    } else {
+      let parent = this.root;
+      while (true) {
+        let isRight = parent.value < value;
+        let nextNode = isRight ? parent.right : parent.left;
+        if (!nextNode) {
+          isRight ? (parent.right = node) : (parent.left = node);
+          break;
+        }
+        parent = nextNode;
+      }
+    }
+  }
+
+  toObject() {
+    return this.root;
+  }
 }
 
-// you might consider using a Node class too
-// class Node {
-//   // code maybe goes here
-// }
+class Node {
+  constructor(value) {
+    this.left = this.right = null;
+    this.value = value;
+  }
+}
 
 // unit tests
 // do not modify the below code
-describe.skip("Binary Search Tree", function () {
+describe("Binary Search Tree", function () {
   it("creates a correct tree", () => {
     const nums = [3, 7, 4, 6, 5, 1, 10, 2, 9, 8];
     const tree = new Tree();
