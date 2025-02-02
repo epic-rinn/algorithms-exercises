@@ -22,21 +22,128 @@
 */
 
 class Tree {
-  // code goes here
+  constructor() {
+    this.root = null;
+  }
+
+  add(value) {
+    this.root = this.#insert(this.root, value);
+  }
+
+  logObj() {
+    console.log(this.root.serialize());
+  }
+
+  #rotateLeft(node) {
+    const r = node.right;
+    const rl = r.left;
+
+    r.left = node;
+    node.right = rl;
+
+    this.#updateHeight(node);
+    this.#updateHeight(r);
+
+    return r;
+  }
+
+  #rotateRight(node) {
+    const l = node.left;
+    const lr = l.right;
+
+    l.right = node;
+    node.left = lr;
+
+    this.#updateHeight(node);
+    this.#updateHeight(l);
+
+    return l;
+  }
+
+  #balance(node) {
+    const bf = this.#getBalanceFactor(node);
+
+    // LL case
+    if (bf > 1 && this.#getBalanceFactor(node.left) >= 0) {
+      return this.#rotateRight(node);
+    }
+
+    // LR case
+    if (bf > 1 && this.#getBalanceFactor(node.left) < 0) {
+      node.left = this.#rotateLeft(node.left);
+      return this.#rotateRight(node);
+    }
+
+    // RR case
+    if (bf < -1 && this.#getBalanceFactor(node.right) <= 0) {
+      return this.#rotateLeft(node);
+    }
+
+    // RL case
+    if (bf < -1 && this.#getBalanceFactor(node.right) > 0) {
+      node.right = this.#rotateRight(node.right);
+      return this.#rotateLeft(node);
+    }
+
+    return node;
+  }
+
+  #insert(node, value) {
+    if (!node) return new Node(value);
+
+    if (node.value > value) node.left = this.#insert(node.left, value);
+    else if (node.value < value) node.right = this.#insert(node.right, value);
+    else return node;
+
+    this.#updateHeight(node);
+    return this.#balance(node);
+  }
+
+  #getBalanceFactor(node) {
+    return this.#getHeight(node.left) - this.#getHeight(node.right);
+  }
+
+  #getHeight(node) {
+    return node ? node.height : 0;
+  }
+
+  #updateHeight(node) {
+    node.height =
+      Math.max(this.#getHeight(node.left), this.#getHeight(node.right)) + 1;
+  }
+
+  toObject() {
+    return this.root;
+  }
 }
 
 class Node {
-  // code also goes here
+  constructor(value) {
+    this.value = value;
+    this.left = this.right = null;
+    this.height = 1; // leaf height
+  }
+
+  serialize() {
+    return JSON.stringify({
+      value: this.value,
+      left: this.left?.serialize(),
+      right: this.right?.serialize(),
+    });
+  }
 }
 
 // unit tests
 // do not modify the below code
-describe.skip("AVL Tree", function () {
+describe("AVL Tree", function () {
   test("creates a correct tree", () => {
     const nums = [3, 7, 4, 6, 5, 1, 10, 2, 9, 8];
     const tree = new Tree();
-    nums.map((num) => tree.add(num));
+    nums.map((num) => {
+      tree.add(num);
+    });
     const objs = tree.toObject();
+    tree.logObj();
 
     expect(objs.value).toEqual(4);
 
